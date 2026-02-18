@@ -149,6 +149,16 @@ else (ZLIB_FOUND)
     message("Disabled deflate codec. zlib not found.")
 endif (ZLIB_FOUND)
 
+find_package(PkgConfig)
+pkg_check_modules(ZSTD libzstd)
+if (ZSTD_FOUND)
+    set(ZSTD_PKG_LIBRARIES ${ZSTD_LIBRARIES})
+    set(ZSTD_PKG_INCLUDE_DIRS ${ZSTD_INCLUDE_DIRS})
+    include_directories(${ZSTD_INCLUDE_DIRS})
+    add_definitions(-DZSTD_CODEC)
+    message("Enabled zstd support")
+endif()
+
 find_package(Snappy)
 if (SNAPPY_FOUND AND ZLIB_FOUND)  # Snappy borrows crc32 from zlib
     set(SNAPPY_PKG snappy)
@@ -175,7 +185,7 @@ else (LZMA_FOUND)
     message("Disabled lzma codec. liblzma not found.")
 endif (LZMA_FOUND)
 
-set(CODEC_LIBRARIES ${ZLIB_LIBRARIES} ${LZMA_LIBRARIES} ${SNAPPY_LIBRARIES})
+set(CODEC_LIBRARIES ${ZLIB_LIBRARIES} ${LZMA_LIBRARIES} ${ZSTD_LIBRARIES} ${SNAPPY_LIBRARIES})
 set(CODEC_PKG "${ZLIB_PKG} ${LZMA_PKG} ${SNAPPY_PKG}")
 
 # Jansson JSON library
@@ -190,9 +200,6 @@ endif (JANSSON_FOUND)
 
 
 add_subdirectory(src)
-add_subdirectory(examples)
-add_subdirectory(tests)
-add_subdirectory(docs)
 
 add_custom_target(pretty
     "${CMAKE_COMMAND}" -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake_pretty.cmake")

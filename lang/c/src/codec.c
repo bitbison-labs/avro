@@ -46,6 +46,11 @@
 
 #define DEFAULT_BLOCK_SIZE	(16 * 1024)
 
+extern int avro_codec_zstd_init(avro_codec_t codec);
+extern int avro_codec_zstd_encode(avro_codec_t codec, void * data, int64_t len);
+extern int avro_codec_zstd_decode(avro_codec_t codec, void * data, int64_t len);
+extern int avro_codec_zstd_reset(avro_codec_t codec);
+
 /* NULL codec */
 
 static int
@@ -545,6 +550,10 @@ int avro_codec(avro_codec_t codec, const char *type)
 	}
 #endif
 
+	if (strcmp("zstandard", type) == 0) {
+		return avro_codec_zstd_init(codec);
+	}
+
 	if (strcmp("null", type) == 0) {
 		return codec_null(codec);
 	}
@@ -571,6 +580,8 @@ int avro_codec_encode(avro_codec_t c, void * data, int64_t len)
 	case AVRO_CODEC_LZMA:
 		return encode_lzma(c, data, len);
 #endif
+	case AVRO_CODEC_ZSTANDARD:
+		return avro_codec_zstd_encode(c, data, len);
 	default:
 		return 1;
 	}
@@ -594,6 +605,8 @@ int avro_codec_decode(avro_codec_t c, void * data, int64_t len)
 	case AVRO_CODEC_LZMA:
 		return decode_lzma(c, data, len);
 #endif
+	case AVRO_CODEC_ZSTANDARD:
+		return avro_codec_zstd_decode(c, data, len);
 	default:
 		return 1;
 	}
@@ -617,6 +630,8 @@ int avro_codec_reset(avro_codec_t c)
 	case AVRO_CODEC_LZMA:
 		return reset_lzma(c);
 #endif
+	case AVRO_CODEC_ZSTANDARD:
+		return avro_codec_zstd_reset(c);
 	default:
 		return 1;
 	}

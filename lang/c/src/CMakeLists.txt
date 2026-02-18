@@ -36,6 +36,7 @@ set(AVRO_SRC
     avro_generic_internal.h
     avro_private.h
     codec.c
+    codec_zstd.c
     codec.h
     consumer.c
     consume-binary.c
